@@ -1,0 +1,241 @@
+'use strict';
+
+/**
+ * Invoice & Quotation Pro — Zero-Dependency Node.js HTTP Server & Ledger API
+ * Developed by Muhammad Ma'mun, S.Sos
+ */
+const http = require('node:http');
+const fs = require('node:fs');
+const path = require('node:path');
+const crypto = require('node:crypto');
+
+const CalcEngine = require('./src/calcEngine');
+const DocPresets = require('./src/presets');
+
+const ROOT_DIR = __dirname;
+const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
+const DATA_DIR = process.env.INV_DATA_DIR || path.join(ROOT_DIR, 'data');
+const STORE_FILE = path.join(DATA_DIR, 'documents.json');
+
+const MAX_BODY_BYTES = 3 * 1024 * 1024; // 3 MB cap (supports Logo + Signature + QRIS Base64)
+const MAX_STORED_DOCS = 100;
+
+const MIME_TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.ico': 'image/x-icon'
+};
+
+function atomicWriteJson(filePath, data) {
+  const tmpPath = `${filePath}.${process.pid}.${Date.now()}.tmp`;
+  fs.writeFileSync(tmpPath, JSON.stringify(data, null, 2), 'utf8');
+  fs.renameSync(tmpPath, filePath);
+}
+
+function ensureStore() {
+  if (!fs.existsSync(DATA_DIR)) {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+  }
+  if (!fs.existsSync(STORE_FILE)) {
+    const initial = [
+      {
+        id: 'doc_quo_01',
+        updatedAt: new Date().toISOString(),
+        doc: DocPresets.clonePreset('web_quo_id')
+      },
+      {
+        id: 'doc_inv_02',
+        updatedAt: new Date().toISOString(),
+        doc: DocPresets.clonePreset('agency_inv_id')
+      }
+    ];
+    atomicWriteJson(STORE_FILE, initial);
+  }
+}
+
+function readStore() {
+  ensureStore();
+  try {
+    const raw = fs.readFileSync(STORE_FILE, 'utf8');
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function sendJson(res, statusCode, payload) {
+  const body = JSON.stringify(payload);
+  res.writeHead(statusCode, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'X-Content-Type-Options': 'nosniff',
+    'Cache-Control': 'no-store'
+  });
+  res.end(body);
+}
+
+function readJsonBody(req) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    let total = 0;
+    let aborted = false;
+
+    req.on('data', chunk => {
+      if (aborted) return;
+      total += chunk.length;
+      if (total > MAX_BODY_BYTES) {
+        aborted = true;
+        const err = new Error('Payload exceeds maximum allowed size (3 MB)');
+        err.statusCode = 413;
+        reject(err);
+        req.destroy();
+        return;
+      }
+      chunks.push(chunk);
+    });
+
+    req.on('end', () => {
+      if (aborted) return;
+      if (total === 0) return resolve({});
+      try {
+        resolve(JSON.parse(Buffer.concat(chunks).toString('utf8')));
+      } catch {
+        const err = new Error('Invalid JSON request body');
+        err.statusCode = 400;
+        reject(err);
+      }
+    });
+
+    req.on('error', err => {
+      if (!aborted) reject(err);
+    });
+  });
+}
+
+function serveStaticFile(res, filePath) {
+  fs.readFile(filePath, (err, content) => {
+    if (err) {
+      sendJson(res, 404, { error: 'Resource not found' });
+      return;
+    }
+    const ext = path.extname(filePath).toLowerCase();
+    res.writeHead(200, {
+      'Content-Type': MIME_TYPES[ext] || 'application/octet-stream',
+      'X-Content-Type-Options': 'nosniff'
+    });
+    res.end(content);
+  });
+}
+
+function createServer() {
+  ensureStore();
+
+  return http.createServer(async (req, res) => {
+    try {
+      const urlObj = new URL(req.url || '/', 'http://localhost');
+      const pathname = decodeURIComponent(urlObj.pathname);
+
+      if (pathname === '/api/health' && req.method === 'GET') {
+        return sendJson(res, 200, {
+          ok: true,
+          service: 'invoice-quotation-pro',
+          version: '1.0.0',
+          credit: "Developed by Muhammad Ma'mun, S.Sos"
+        });
+      }
+
+      if (pathname === '/api/docs' && req.method === 'GET') {
+        return sendJson(res, 200, { items: readStore() });
+      }
+
+      if (pathname === '/api/docs' && req.method === 'POST') {
+        const body = await readJsonBody(req);
+        const rawId = typeof body.id === 'string' && /^[a-zA-Z0-9_-]{3,64}$/.test(body.id)
+          ? body.id
+          : `doc_${crypto.randomBytes(6).toString('hex')}`;
+
+        const sanitized = DocPresets.sanitizeDocument(body.doc);
+        const items = readStore();
+        const idx = items.findIndex(item => item.id === rawId);
+        const record = {
+          id: rawId,
+          updatedAt: new Date().toISOString(),
+          doc: sanitized
+        };
+
+        if (idx >= 0) {
+          items[idx] = record;
+        } else {
+          if (items.length >= MAX_STORED_DOCS) {
+            return sendJson(res, 400, { error: `Maksimum ${MAX_STORED_DOCS} dokumen tersimpan tercapai.` });
+          }
+          items.unshift(record);
+        }
+
+        atomicWriteJson(STORE_FILE, items);
+        return sendJson(res, 200, { ok: true, record });
+      }
+
+      if (pathname.startsWith('/api/docs/') && req.method === 'DELETE') {
+        const targetId = pathname.slice('/api/docs/'.length);
+        if (!/^[a-zA-Z0-9_-]{3,64}$/.test(targetId)) {
+          return sendJson(res, 400, { error: 'Invalid document ID' });
+        }
+        const items = readStore();
+        const filtered = items.filter(item => item.id !== targetId);
+        if (filtered.length === items.length) {
+          return sendJson(res, 404, { error: 'Document not found' });
+        }
+        atomicWriteJson(STORE_FILE, filtered);
+        return sendJson(res, 200, { ok: true, deletedId: targetId });
+      }
+
+      if (pathname === '/api/calculate' && req.method === 'POST') {
+        const body = await readJsonBody(req);
+        const sanitized = DocPresets.sanitizeDocument(body.doc);
+        const totals = CalcEngine.calculateTotals(sanitized);
+        const whatsappText = CalcEngine.buildWhatsAppMessage(sanitized, totals);
+        return sendJson(res, 200, { totals, whatsappText });
+      }
+
+      if (pathname === '/vendor/calcEngine.js' && req.method === 'GET') {
+        return serveStaticFile(res, path.join(ROOT_DIR, 'src', 'calcEngine.js'));
+      }
+      if (pathname === '/vendor/presets.js' && req.method === 'GET') {
+        return serveStaticFile(res, path.join(ROOT_DIR, 'src', 'presets.js'));
+      }
+
+      if (req.method !== 'GET' && req.method !== 'HEAD') {
+        return sendJson(res, 405, { error: 'Method not allowed' });
+      }
+
+      const relPath = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '');
+      const resolved = path.resolve(PUBLIC_DIR, relPath);
+      if (!resolved.startsWith(PUBLIC_DIR + path.sep) && resolved !== path.join(PUBLIC_DIR, 'index.html')) {
+        return sendJson(res, 403, { error: 'Forbidden' });
+      }
+
+      return serveStaticFile(res, resolved);
+    } catch (err) {
+      const status = err.statusCode || 500;
+      const safeMessage = status < 500 ? err.message : 'Internal server error';
+      return sendJson(res, status, { error: safeMessage });
+    }
+  });
+}
+
+if (require.main === module) {
+  const port = Number(process.env.PORT) || 3457;
+  const host = process.env.HOST || '127.0.0.1';
+  const server = createServer();
+  server.listen(port, host, () => {
+    console.log(`Invoice & Quotation Pro aktif di http://${host}:${port}`);
+  });
+}
+
+module.exports = { createServer };

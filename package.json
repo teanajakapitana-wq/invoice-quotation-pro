@@ -1,0 +1,15 @@
+{
+  "name": "invoice-quotation-pro",
+  "version": "1.0.0",
+  "description": "Invoice & Quotation Pro — Studio pembuat Penawaran Harga (Quotation), Invoice, Proforma & Kwitansi A4 vektor dengan hitung PPN/PPh/DP otomatis, Terbilang ID/EN, dan konversi 1-klik.",
+  "author": "Muhammad Ma'mun, S.Sos",
+  "license": "MIT",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/invoice.test.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

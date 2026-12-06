@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="id" data-studio-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Invoice &amp; Quotation Pro — Studio Penawaran &amp; Tagihan A4</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- TOP COMMAND BAR -->
+  <header class="topbar no-print" role="banner">
+    <div class="brand-group">
+      <div class="brand-emblem" aria-hidden="true">IQ</div>
+      <div>
+        <div class="brand-title-row">
+          <h1 class="brand-title">Invoice &amp; Quotation <span class="brand-pro">PRO</span></h1>
+          <span id="save-indicator" class="save-pill" aria-live="polite">Tersimpan</span>
+        </div>
+        <p class="brand-sub">Penawaran, Invoice, PPN/PPh &amp; Terbilang Otomatis · <span class="credit-inline">Developed by Muhammad Ma'mun, S.Sos</span></p>
+      </div>
+    </div>
+
+    <div class="version-bar">
+      <label class="sr-only" for="doc-select">Pilih Dokumen Tersimpan</label>
+      <select id="doc-select" class="tactile-select" title="Pilih dokumen tersimpan"></select>
+      <button type="button" id="btn-duplicate-doc" class="btn-tactile btn-sm" title="Duplikasi dokumen aktif">+ Duplikat</button>
+      <button type="button" id="btn-convert-inv" class="btn-tactile btn-sm btn-accent" title="Ubah Penawaran (Quotation) menjadi Invoice Tagihan">⚡ Jadi Invoice</button>
+      <button type="button" id="btn-delete-doc" class="btn-tactile btn-sm btn-danger-ghost" title="Hapus dokumen ini">Hapus</button>
+
+      <div class="divider-v" aria-hidden="true"></div>
+
+      <label class="sr-only" for="preset-select">Muat Contoh Dokumen</label>
+      <select id="preset-select" class="tactile-select" title="Buat dokumen dari preset contoh">
+        <option value="">+ Dari Contoh Preset…</option>
+        <option value="web_quo_id">Quotation: Sistem Digital Sekolah (IDR)</option>
+        <option value="agency_inv_id">Invoice: Agensi Konten &amp; AI (DP 50%)</option>
+        <option value="saas_inv_en">Invoice: Software Retainer (USD)</option>
+        <option value="blank">Dokumen Kosong Baru</option>
+      </select>
+    </div>
+
+    <div class="action-bar">
+      <button type="button" id="btn-theme" class="btn-tactile btn-sm" title="Ganti tema Gelap/Terang">Tema</button>
+      <button type="button" id="btn-copy-wa" class="btn-tactile btn-sm btn-success-ghost" title="Salin teks pengantar WhatsApp siap kirim ke klien">Salin WA Klien</button>
+      <button type="button" id="btn-export-csv" class="btn-tactile btn-sm" title="Unduh rekap seluruh dokumen ke CSV Excel">Rekap CSV</button>
+      <button type="button" id="btn-export-json" class="btn-tactile btn-sm" title="Unduh cadangan .json">Backup JSON</button>
+      <label class="btn-tactile btn-sm file-btn-label" title="Impor file .json">
+        Impor JSON
+        <input type="file" id="input-import-json" accept="application/json,.json" hidden />
+      </label>
+      <button type="button" id="btn-print-doc" class="btn-tactile btn-primary">
+        <span>Cetak / Simpan PDF (A4)</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MOBILE VIEWPORT SWITCHER (< 1024px) -->
+  <nav class="mobile-mode-bar no-print" aria-label="Mode Tampilan Layar Sempit">
+    <button type="button" class="mobile-mode-btn active" data-view-mode="editor">1. Edit Dokumen</button>
+    <button type="button" class="mobile-mode-btn" data-view-mode="preview">2. Kertas A4 Live</button>
+    <button type="button" class="mobile-mode-btn" data-view-mode="ledger">3. Buku Rekap</button>
+  </nav>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="studio-grid no-print" id="studio-main">
+    <!-- LEFT DOCK: EDITOR -->
+    <section class="editor-dock" aria-label="Editor Dokumen Bisnis">
+      <!-- LIVE FINANCIAL SUMMARY STRIP -->
+      <div class="fin-strip">
+        <div class="fin-metric">
+          <span class="fin-eyebrow">TOTAL DOKUMEN</span>
+          <strong id="live-grand-total" class="fin-val">Rp 0</strong>
+        </div>
+        <div class="fin-metric">
+          <span class="fin-eyebrow">SUDAH DIBAYAR / DP</span>
+          <strong id="live-paid-total" class="fin-val fin-muted">Rp 0</strong>
+        </div>
+        <div class="fin-metric">
+          <span class="fin-eyebrow">SISA TAGIHAN</span>
+          <strong id="live-balance-due" class="fin-val fin-highlight">Rp 0</strong>
+        </div>
+      </div>
+
+      <!-- EDITOR TABS -->
+      <div class="editor-tabs" role="tablist" aria-label="Bagian Dokumen">
+        <button type="button" role="tab" aria-selected="true" class="ed-tab active" data-tab="docclient">1. Info &amp; Klien</button>
+        <button type="button" role="tab" aria-selected="false" class="ed-tab" data-tab="items">2. Rincian Item</button>
+        <button type="button" role="tab" aria-selected="false" class="ed-tab" data-tab="tax">3. Pajak &amp; DP</button>
+        <button type="button" role="tab" aria-selected="false" class="ed-tab" data-tab="payment">4. Bank &amp; TTD</button>
+        <button type="button" role="tab" aria-selected="false" class="ed-tab" data-tab="sender">5. Bisnis &amp; Rekap</button>
+      </div>
+
+      <div class="editor-body" id="editor-scroll">
+        <!-- TAB 1: DOCUMENT META & CLIENT -->
+        <div class="tab-panel active" id="panel-docclient" role="tabpanel">
+          <div class="card-3d">
+            <h2 class="section-heading" style="margin-bottom:10px">Jenis, Nomor &amp; Tanggal Dokumen</h2>
+            <div class="form-grid">
+              <div class="field-span-2">
+                <label class="field-label" for="f-title">Nama Arsip Internal</label>
+                <input id="f-title" type="text" class="tactile-input" placeholder="Mis. Penawaran Web Sekolah Al-Hikmah" />
+              </div>
+              <div>
+                <label class="field-label" for="f-doctype">Jenis Dokumen</label>
+                <select id="f-doctype" class="tactile-select w-full">
+                  <option value="quotation">Penawaran Harga (Quotation)</option>
+                  <option value="invoice">Invoice Tagihan</option>
+                  <option value="proforma">Proforma Invoice</option>
+                  <option value="receipt">Kwitansi Pembayaran</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="f-status">Stempel Status</label>
+                <select id="f-status" class="tactile-select w-full">
+                  <option value="draft">Draf (Draft)</option>
+                  <option value="sent">Terkirim (Sent)</option>
+                  <option value="approved">Disetujui (Approved)</option>
+                  <option value="unpaid">Belum Dibayar (Unpaid)</option>
+                  <option value="partial">DP Terbayar (Partial)</option>
+                  <option value="paid">LUNAS (Paid)</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="f-docno">Nomor Dokumen</label>
+                <div class="inline-input-btn">
+                  <input id="f-docno" type="text" class="tactile-input" placeholder="INV/2026/12/001" />
+                  <button type="button" id="btn-auto-docno" class="btn-tactile btn-sm" title="Buat nomor urut otomatis">Auto</button>
+                </div>
+              </div>
+              <div>
+                <label class="field-label" for="f-currency">Mata Uang</label>
+                <select id="f-currency" class="tactile-select w-full">
+                  <option value="IDR">IDR (Rp — Rupiah)</option>
+                  <option value="USD">USD ($ — US Dollar)</option>
+                  <option value="SGD">SGD (S$ — Singapore Dollar)</option>
+                  <option value="EUR">EUR (€ — Euro)</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="f-issuedate">Tanggal Terbit</label>
+                <input id="f-issuedate" type="date" class="tactile-input" />
+              </div>
+              <div>
+                <label class="field-label" for="f-duedate">Jatuh Tempo / Berlaku s/d</label>
+                <div class="inline-input-btn">
+                  <input id="f-duedate" type="date" class="tactile-input" />
+                  <button type="button" class="btn-tactile btn-sm" data-net-days="14" title="+14 Hari dari Tanggal Terbit">+14h</button>
+                </div>
+              </div>
+              <div>
+                <label class="field-label" for="f-ponumber">Ref / No. PO / SPK (Opsional)</label>
+                <input id="f-ponumber" type="text" class="tactile-input" placeholder="PO-2026-001" />
+              </div>
+              <div>
+                <label class="field-label" for="f-project">Nama Proyek / Perihal</label>
+                <input id="f-project" type="text" class="tactile-input" placeholder="Pengembangan Sistem Informasi…" />
+              </div>
+            </div>
+          </div>
+
+          <div class="card-3d">
+            <h2 class="section-heading" style="margin-bottom:10px">Data Klien / Penerima Tagihan</h2>
+            <div class="form-grid">
+              <div>
+                <label class="field-label" for="f-client-name">Nama Perusahaan / Instansi Klien</label>
+                <input id="f-client-name" type="text" class="tactile-input" placeholder="PT / Yayasan / Nama Klien" />
+              </div>
+              <div>
+                <label class="field-label" for="f-client-attn">U.p. / PIC (Jabatan)</label>
+                <input id="f-client-attn" type="text" class="tactile-input" placeholder="Bpk/Ibu PIC" />
+              </div>
+              <div class="field-span-2">
+                <label class="field-label" for="f-client-address">Alamat Lengkap Klien</label>
+                <textarea id="f-client-address" rows="2" class="tactile-textarea" placeholder="Alamat jalan, kota, kode pos…"></textarea>
+              </div>
+              <div>
+                <label class="field-label" for="f-client-email">Email Klien</label>
+                <input id="f-client-email" type="email" class="tactile-input" placeholder="finance@klien.co.id" />
+              </div>
+              <div>
+                <label class="field-label" for="f-client-phone">Telepon / WhatsApp Klien</label>
+                <input id="f-client-phone" type="text" class="tactile-input" placeholder="+62 812-xxxx-xxxx" />
+              </div>
+              <div class="field-span-2">
+                <label class="field-label" for="f-client-tax">NPWP / Tax ID Klien (Opsional)</label>
+                <input id="f-client-tax" type="text" class="tactile-input" placeholder="NPWP Klien bila diperlukan faktur" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: LINE ITEMS -->
+        <div class="tab-panel" id="panel-items" role="tabpanel">
+          <div class="panel-toolbar">
+            <div>
+              <h2 class="section-heading">Daftar Layanan / Barang</h2>
+              <p class="helper-caption">Subtotal baris dihitung otomatis dari <code>Qty × Harga Satuan − Diskon%</code>.</p>
+            </div>
+            <button type="button" id="btn-add-item" class="btn-tactile btn-sm btn-accent">+ Tambah Baris</button>
+          </div>
+          <div id="items-list" class="stack-list"></div>
+        </div>
+
+        <!-- TAB 3: TAX, DISCOUNT, MATERAI & DP -->
+        <div class="tab-panel" id="panel-tax" role="tabpanel">
+          <div class="card-3d">
+            <h2 class="section-heading" style="margin-bottom:10px">Diskon Global, Pajak (PPN / PPh) &amp; Materai</h2>
+            <div class="form-grid">
+              <div>
+                <label class="field-label" for="f-disc-type">Tipe Diskon Tambahan</label>
+                <select id="f-disc-type" class="tactile-select w-full">
+                  <option value="percent">Persentase (%)</option>
+                  <option value="amount">Nominal Tetap</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="f-disc-val">Nilai Diskon</label>
+                <input id="f-disc-val" type="number" min="0" step="any" class="tactile-input" />
+              </div>
+
+              <div>
+                <label class="field-label" for="f-ppn">PPN / VAT (%) — Menambah Tagihan</label>
+                <div class="inline-input-btn">
+                  <input id="f-ppn" type="number" min="0" max="100" step="0.1" class="tactile-input" />
+                  <button type="button" class="btn-tactile btn-sm" data-set-ppn="0">0%</button>
+                  <button type="button" class="btn-tactile btn-sm" data-set-ppn="11">11%</button>
+                  <button type="button" class="btn-tactile btn-sm" data-set-ppn="12">12%</button>
+                </div>
+              </div>
+
+              <div>
+                <label class="field-label" for="f-pph">Potongan PPh 23 (%) — Mengurangi Tagihan</label>
+                <div class="inline-input-btn">
+                  <input id="f-pph" type="number" min="0" max="100" step="0.1" class="tactile-input" />
+                  <button type="button" class="btn-tactile btn-sm" data-set-pph="0">0%</button>
+                  <button type="button" class="btn-tactile btn-sm" data-set-pph="2">2%</button>
+                </div>
+              </div>
+
+              <div class="field-span-2">
+                <label class="field-label" for="f-extrafee">Biaya Materai Digital / Ongkir / Lainnya</label>
+                <div class="inline-input-btn">
+                  <input id="f-extrafee" type="number" min="0" step="any" class="tactile-input" />
+                  <button type="button" id="btn-materai-10k" class="btn-tactile btn-sm">+ Materai 10.000</button>
+                  <button type="button" id="btn-materai-zero" class="btn-tactile btn-sm">Reset 0</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-3d">
+            <div class="card-header-row">
+              <div>
+                <h2 class="section-heading">DP / Pembayaran Diterima &amp; Terbilang</h2>
+                <p class="helper-caption">Isi nominal yang sudah dibayar klien untuk menghitung Sisa Tagihan otomatis.</p>
+              </div>
+              <label class="toggle-pill">
+                <input type="checkbox" id="f-show-terbilang" checked />
+                <span>Tampilkan Terbilang</span>
+              </label>
+            </div>
+            <div class="inline-input-btn" style="margin-bottom:10px">
+              <input id="f-amount-paid" type="number" min="0" step="any" class="tactile-input" placeholder="0" />
+              <button type="button" id="btn-dp-50" class="btn-tactile btn-sm">Set DP 50%</button>
+              <button type="button" id="btn-paid-full" class="btn-tactile btn-sm btn-accent">Set Lunas 100%</button>
+              <button type="button" id="btn-paid-zero" class="btn-tactile btn-sm">Reset 0</button>
+            </div>
+            <div class="terbilang-preview-box">
+              <span class="field-label" style="margin-bottom:2px">Pratinjau Terbilang Otomatis:</span>
+              <div id="live-terbilang-text" class="terbilang-live-str">—</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: PAYMENT BANKS, QRIS, NOTES & SIGNATURE -->
+        <div class="tab-panel" id="panel-payment" role="tabpanel">
+          <div class="panel-toolbar">
+            <h2 class="section-heading">Rekening Bank / Kanal Pembayaran</h2>
+            <button type="button" id="btn-add-bank" class="btn-tactile btn-sm btn-accent">+ Rekening</button>
+          </div>
+          <div id="banks-list" class="stack-list"></div>
+
+          <div class="card-3d">
+            <div class="card-header-row">
+              <div>
+                <h2 class="section-heading">Kode QRIS / Payment QR (Opsional)</h2>
+                <p class="helper-caption">Ditampilkan di pojok area pembayaran agar klien mudah scan.</p>
+              </div>
+              <label class="toggle-pill">
+                <input type="checkbox" id="f-show-qris" />
+                <span>Tampilkan QRIS</span>
+              </label>
+            </div>
+            <div class="photo-controls">
+              <label class="btn-tactile btn-sm file-btn-label">
+                Unggah Gambar QRIS
+                <input type="file" id="f-qris-file" accept="image/png,image/jpeg,image/webp" hidden />
+              </label>
+              <button type="button" id="btn-clear-qris" class="btn-tactile btn-sm btn-danger-ghost">Hapus QRIS</button>
+              <span id="qris-status" class="helper-caption">Belum ada gambar QRIS.</span>
+            </div>
+          </div>
+
+          <div class="card-3d">
+            <label class="field-label" for="f-notes">Catatan &amp; Syarat Ketentuan (Termin, Garansi, Masa Berlaku)</label>
+            <textarea id="f-notes" rows="4" class="tactile-textarea" placeholder="Tulis syarat pembayaran, masa berlaku penawaran, atau instruksi bukti transfer…"></textarea>
+          </div>
+
+          <div class="card-3d">
+            <div class="card-header-row">
+              <h2 class="section-heading">Penandatangan &amp; Stempel / TTD Digital</h2>
+              <label class="toggle-pill">
+                <input type="checkbox" id="f-show-sig" />
+                <span>Tampilkan Gambar TTD</span>
+              </label>
+            </div>
+            <div class="form-grid" style="margin-bottom:10px">
+              <div>
+                <label class="field-label" for="f-sig-name">Nama Penandatangan</label>
+                <input id="f-sig-name" type="text" class="tactile-input" placeholder="Nama Terang & Gelar" />
+              </div>
+              <div>
+                <label class="field-label" for="f-sig-role">Jabatan</label>
+                <input id="f-sig-role" type="text" class="tactile-input" placeholder="Direktur / Principal Consultant" />
+              </div>
+              <div class="field-span-2">
+                <label class="field-label" for="f-sig-city">Kota Tempat TTD</label>
+                <input id="f-sig-city" type="text" class="tactile-input" placeholder="Jakarta / Bogor" />
+              </div>
+            </div>
+            <div class="photo-controls">
+              <label class="btn-tactile btn-sm file-btn-label">
+                Unggah TTD / Stempel (PNG/JPG)
+                <input type="file" id="f-sig-file" accept="image/png,image/jpeg,image/webp" hidden />
+              </label>
+              <button type="button" id="btn-clear-sig" class="btn-tactile btn-sm btn-danger-ghost">Hapus TTD</button>
+              <span id="sig-status" class="helper-caption">Belum ada gambar tanda tangan.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 5: SENDER PROFILE & MULTI-DOC LEDGER -->
+        <div class="tab-panel" id="panel-sender" role="tabpanel">
+          <div class="card-3d">
+            <div class="card-header-row">
+              <h2 class="section-heading">Identitas Bisnis / Pengirim</h2>
+              <label class="toggle-pill">
+                <input type="checkbox" id="f-show-logo" />
+                <span>Tampilkan Logo</span>
+              </label>
+            </div>
+            <div class="form-grid" style="margin-bottom:10px">
+              <div>
+                <label class="field-label" for="f-sender-name">Nama Perusahaan / Studio / Pribadi</label>
+                <input id="f-sender-name" type="text" class="tactile-input" placeholder="Nama Bisnis Anda" />
+              </div>
+              <div>
+                <label class="field-label" for="f-sender-tagline">Subjudul / Bidang Usaha</label>
+                <input id="f-sender-tagline" type="text" class="tactile-input" placeholder="IT Consultant · Creative Agency" />
+              </div>
+              <div class="field-span-2">
+                <label class="field-label" for="f-sender-address">Alamat Bisnis</label>
+                <input id="f-sender-address" type="text" class="tactile-input" placeholder="Alamat lengkap pengirim" />
+              </div>
+              <div>
+                <label class="field-label" for="f-sender-email">Email Bisnis</label>
+                <input id="f-sender-email" type="email" class="tactile-input" placeholder="billing@domain.id" />
+              </div>
+              <div>
+                <label class="field-label" for="f-sender-phone">No. Telepon / WhatsApp Bisnis</label>
+                <input id="f-sender-phone" type="text" class="tactile-input" placeholder="+62 812-xxxx-xxxx" />
+              </div>
+              <div class="field-span-2">
+                <label class="field-label" for="f-sender-tax">NPWP / Nomor Induk Berusaha (Opsional)</label>
+                <input id="f-sender-tax" type="text" class="tactile-input" placeholder="NPWP Pengirim" />
+              </div>
+            </div>
+            <div class="photo-controls">
+              <label class="btn-tactile btn-sm file-btn-label">
+                Unggah Logo Bisnis
+                <input type="file" id="f-logo-file" accept="image/png,image/jpeg,image/webp" hidden />
+              </label>
+              <button type="button" id="btn-clear-logo" class="btn-tactile btn-sm btn-danger-ghost">Hapus Logo</button>
+              <span id="logo-status" class="helper-caption">Belum ada logo.</span>
+            </div>
+          </div>
+
+          <div class="card-3d">
+            <div class="card-header-row">
+              <div>
+                <h2 class="section-heading">Buku Rekap Dokumen Tersimpan</h2>
+                <p class="helper-caption">Klik baris untuk membuka dokumen, atau cetak laporan rekap.</p>
+              </div>
+              <button type="button" id="btn-print-ledger" class="btn-tactile btn-sm">Cetak Laporan Rekap</button>
+            </div>
+            <div id="ledger-table-wrap" class="ledger-wrap"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MANDATORY STUDIO CREDIT FOOTER -->
+      <footer class="dock-footer">
+        <span>Invoice &amp; Quotation Pro v1.0 · Auto-Save Lokal &amp; Server</span>
+        <strong>Developed by Muhammad Ma'mun, S.Sos</strong>
+      </footer>
+    </section>
+
+    <!-- RIGHT PANE: DESIGN CONTROLS + LIVE A4 SHEET -->
+    <section class="preview-stage-pane" aria-label="Pratinjau Dokumen A4 Live">
+      <div class="design-ribbon">
+        <div class="ribbon-group">
+          <span class="ribbon-label">Template</span>
+          <div class="segmented-tactile">
+            <button type="button" class="seg-btn active" data-template="corporate">Corporate Grid</button>
+            <button type="button" class="seg-btn" data-template="executive">Executive Bar</button>
+            <button type="button" class="seg-btn" data-template="minimal">Swiss Minimal</button>
+            <button type="button" class="seg-btn" data-template="compact">Faktur Padat</button>
+          </div>
+        </div>
+
+        <div class="ribbon-group">
+          <span class="ribbon-label">Bahasa</span>
+          <div class="segmented-tactile">
+            <button type="button" class="seg-btn active" data-lang="id">ID</button>
+            <button type="button" class="seg-btn" data-lang="en">EN</button>
+          </div>
+        </div>
+
+        <div class="ribbon-group">
+          <span class="ribbon-label">Kerapatan</span>
+          <select id="ctrl-density" class="tactile-select select-compact" aria-label="Kerapatan Halaman">
+            <option value="compact">Padat</option>
+            <option value="balanced" selected>Seimbang</option>
+            <option value="airy">Lega</option>
+          </select>
+        </div>
+
+        <div class="ribbon-group">
+          <span class="ribbon-label">Aksen</span>
+          <div class="swatch-row">
+            <button type="button" class="color-dot" data-accent="#1d4ed8" style="background:#1d4ed8" title="Biru Korporat"></button>
+            <button type="button" class="color-dot" data-accent="#0f766e" style="background:#0f766e" title="Hijau Toska"></button>
+            <button type="button" class="color-dot" data-accent="#111827" style="background:#111827" title="Hitam Monokrom"></button>
+            <button type="button" class="color-dot" data-accent="#b45309" style="background:#b45309" title="Emas Amber"></button>
+            <button type="button" class="color-dot" data-accent="#be123c" style="background:#be123c" title="Merah Marun"></button>
+            <input type="color" id="ctrl-custom-color" value="#1d4ed8" class="custom-color-input" title="Warna Kustom" />
+          </div>
+        </div>
+
+        <div class="ribbon-group ml-auto">
+          <span class="ribbon-label">Zoom</span>
+          <select id="ctrl-zoom" class="tactile-select select-compact" aria-label="Zoom Kertas">
+            <option value="fit" selected>Otomatis Pas</option>
+            <option value="0.75">75%</option>
+            <option value="0.9">90%</option>
+            <option value="1">100%</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="paper-viewport" id="paper-viewport">
+        <div class="paper-scale-shell" id="paper-scale-shell">
+          <article id="a4-sheet" class="a4-sheet tpl-corporate density-balanced" aria-label="Dokumen A4"></article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- DEDICATED PRINTABLE LEDGER REPORT -->
+  <section id="print-ledger-report" class="print-only-ledger" aria-hidden="true"></section>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast no-print" role="status" aria-live="polite" hidden></div>
+
+  <script src="/vendor/calcEngine.js"></script>
+  <script src="/vendor/presets.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
