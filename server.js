@@ -229,13 +229,23 @@ function createServer() {
   });
 }
 
+const defaultServer = createServer();
+function appHandler(req, res) {
+  defaultServer.emit('request', req, res);
+}
+appHandler.createServer = createServer;
+
 if (require.main === module) {
-  const port = Number(process.env.PORT) || 3457;
-  const host = process.env.HOST || '0.0.0.0';
-  const server = createServer();
-  server.listen(port, host, () => {
-    console.log(`Invoice & Quotation Pro aktif di http://${host}:${port}`);
-  });
+  const portOrSocket = process.env.PORT || 3457;
+  if (process.env.HOST && /^\d+$/.test(String(portOrSocket))) {
+    defaultServer.listen(Number(portOrSocket), process.env.HOST, () => {
+      console.log(`Invoice & Quotation Pro aktif di http://${process.env.HOST}:${portOrSocket}`);
+    });
+  } else {
+    defaultServer.listen(portOrSocket, () => {
+      console.log(`Invoice & Quotation Pro aktif di ${portOrSocket}`);
+    });
+  }
 }
 
-module.exports = { createServer };
+module.exports = appHandler;
