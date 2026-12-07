@@ -1,0 +1,194 @@
+[
+  {
+    "id": "doc_quo_01",
+    "updatedAt": "2026-12-07T13:45:39.296Z",
+    "doc": {
+      "title": "Penawaran Sistem Digital Sekolah (QUO)",
+      "docType": "quotation",
+      "status": "sent",
+      "currency": "IDR",
+      "settings": {
+        "template": "corporate",
+        "lang": "id",
+        "accent": "#1d4ed8",
+        "density": "balanced",
+        "showTerbilang": true
+      },
+      "sender": {
+        "businessName": "Nusantara Digital Solusi",
+        "tagline": "Software Development · Cloud Deployment · IT Consultant",
+        "address": "Jl. Pajajaran No. 48, Bogor, Jawa Barat 16143",
+        "email": "halo@nusantaradigital.id",
+        "phone": "+62 812-8800-9911",
+        "taxId": "NPWP: 91.240.881.2-403.000",
+        "logoDataUrl": "",
+        "showLogo": false
+      },
+      "client": {
+        "name": "Yayasan Pendidikan Islam Al-Hikmah",
+        "attn": "Bpk. Drs. H. Suryadi, M.Pd. (Kepala Madrasah)",
+        "address": "Jl. Raya Pendidikan No. 12, Kab. Bogor, Jawa Barat",
+        "email": "sekretariat@alhikmah.sch.id",
+        "phone": "+62 857-1122-3344",
+        "taxId": ""
+      },
+      "meta": {
+        "docNumber": "QUO/2026/12/001",
+        "issueDate": "2026-12-07",
+        "dueDate": "2026-12-21",
+        "poNumber": "RFP-PKKM-2026",
+        "projectTitle": "Pengembangan Portal Absensi Digital Real-Time & E-Arsip PKKM"
+      },
+      "items": [
+        {
+          "name": "Aplikasi Web Presensi Siswa & Guru Real-Time",
+          "spec": "Dashboard admin, scan QR/kartu, rekap bulanan PDF/Excel otomatis untuk 500+ siswa.",
+          "qty": 1,
+          "unit": "Paket",
+          "unitPrice": 7500000,
+          "discountPct": 0
+        },
+        {
+          "name": "Modul E-Arsip Evaluasi Mutu & Bukti Fisik (5 Komponen)",
+          "spec": "Manajemen unggah dokumen bukti fisik, indikator kesiapan, dan cetak laporan pengawas.",
+          "qty": 1,
+          "unit": "Paket",
+          "unitPrice": 5500000,
+          "discountPct": 10
+        },
+        {
+          "name": "Setup Cloud Server, Domain SSL & Pelatihan Operator",
+          "spec": "Konfigurasi server produksi 1 tahun + sesi pelatihan tatap muka 2 hari untuk guru & staf.",
+          "qty": 1,
+          "unit": "Paket",
+          "unitPrice": 2000000,
+          "discountPct": 0
+        }
+      ],
+      "taxAndTerms": {
+        "discountType": "percent",
+        "discountValue": 0,
+        "ppnRate": 11,
+        "pphRate": 0,
+        "extraFee": 10000,
+        "amountPaid": 0
+      },
+      "payment": {
+        "banks": [
+          {
+            "bankName": "Bank BCA",
+            "accountNumber": "7310-889-421",
+            "accountHolder": "PT Nusantara Digital Solusi"
+          },
+          {
+            "bankName": "Bank Syariah Indonesia (BSI)",
+            "accountNumber": "7199-440-118",
+            "accountHolder": "PT Nusantara Digital Solusi"
+          }
+        ],
+        "qrisDataUrl": "",
+        "showQris": false
+      },
+      "notes": "1. Penawaran harga berlaku selama 14 hari kalender sejak tanggal diterbitkan.\n2. Termin pembayaran: DP 50% saat SPK ditandatangani, pelunasan 50% setelah serah terima (UAT).\n3. Garansi pemeliharaan teknis & perbaikan bug gratis selama 3 bulan pasca go-live.",
+      "signatory": {
+        "name": "Muhammad Ma'mun, S.Sos",
+        "role": "Principal Consultant",
+        "city": "Bogor",
+        "signatureDataUrl": "",
+        "showSignature": false
+      }
+    }
+  },
+  {
+    "id": "doc_inv_02",
+    "updatedAt": "2026-12-07T13:45:39.296Z",
+    "doc": {
+      "title": "Invoice Produksi Konten & Otomasi AI (DP 50%)",
+      "docType": "invoice",
+      "status": "partial",
+      "currency": "IDR",
+      "settings": {
+        "template": "executive",
+        "lang": "id",
+        "accent": "#0f766e",
+        "density": "balanced",
+        "showTerbilang": true
+      },
+      "sender": {
+        "businessName": "MUSE Creative & Automation Studio",
+        "tagline": "Short-Form Video Engine · AI Workflow · Brand Growth",
+        "address": "South Quarter Tower A Lt. 18, Jakarta Selatan",
+        "email": "billing@musestudio.id",
+        "phone": "+62 811-9044-2210",
+        "taxId": "",
+        "logoDataUrl": "",
+        "showLogo": false
+      },
+      "client": {
+        "name": "PT Kopi Kenangan Nusantara",
+        "attn": "Divisi Brand & Digital Marketing",
+        "address": "SCBD Lot 9, Jakarta Selatan",
+        "email": "finance@kopinusantara.co.id",
+        "phone": "+62 21-5099-1122",
+        "taxId": "NPWP: 02.889.112.4-012.000"
+      },
+      "meta": {
+        "docNumber": "INV/2026/12/018",
+        "issueDate": "2026-12-07",
+        "dueDate": "2026-12-14",
+        "poNumber": "PO-MKT-2026-884",
+        "projectTitle": "Paket Produksi 30 Video Reels/Shorts Kampanye Akhir Tahun + Hook Testing"
+      },
+      "items": [
+        {
+          "name": "Produksi & Editing 30 Video Vertikal (Reels / Shorts / TikTok)",
+          "spec": "Riset viral hook, scriptwriting, motion caption dinamis, sound design, dan color grading.",
+          "qty": 30,
+          "unit": "Video",
+          "unitPrice": 450000,
+          "discountPct": 0
+        },
+        {
+          "name": "Setup Dashboard Otomasi Jadwal Upload & Analitik Retensi",
+          "spec": "Integrasi pelaporan performa mingguan & bank 100 variasi hook pembuka.",
+          "qty": 1,
+          "unit": "Paket",
+          "unitPrice": 3500000,
+          "discountPct": 0
+        }
+      ],
+      "taxAndTerms": {
+        "discountType": "amount",
+        "discountValue": 500000,
+        "ppnRate": 0,
+        "pphRate": 2,
+        "extraFee": 10000,
+        "amountPaid": 8000000
+      },
+      "payment": {
+        "banks": [
+          {
+            "bankName": "Bank Mandiri",
+            "accountNumber": "133-00-2298441-0",
+            "accountHolder": "MUSE Creative Studio"
+          },
+          {
+            "bankName": "Bank BCA",
+            "accountNumber": "5420-991-008",
+            "accountHolder": "MUSE Creative Studio"
+          }
+        ],
+        "qrisDataUrl": "",
+        "showQris": false
+      },
+      "notes": "1. DP Termin 1 sebesar Rp 8.000.000 telah diterima dengan baik.\n2. Mohon sertakan nomor invoice (INV/2026/12/018) pada berita transfer pelunasan.\n3. Bukti potong PPh 23 (2%) mohon dikirimkan ke email billing@musestudio.id.",
+      "signatory": {
+        "name": "Muhammad Ma'mun, S.Sos",
+        "role": "Managing Director",
+        "city": "Jakarta",
+        "signatureDataUrl": "",
+        "showSignature": false
+      }
+    }
+  }
+]
